@@ -1,8 +1,10 @@
-# Beacon Lab Agent API
+# agent-mother (Agent Mother API)
 
 API HTTP en Python (FastAPI) que genera el **Beacon Lab Daily Threat Briefing** usando [OpenClaw](https://docs.openclaw.ai/) como gateway de agentes y LLM.
 
 Pensada para correr en Docker junto a **n8n**: el workflow llama a `POST /briefing` y reenvía la respuesta (por ejemplo a Telegram).
+
+> Repositorio público del stack histórico OpenClaw + MiniMax + Tavily. La evolución posterior del producto vive en el proyecto privado **Mother**.
 
 ## Arquitectura
 
@@ -23,7 +25,7 @@ n8n ──POST /briefing──▶ agent-api ──POST /v1/chat/completions─�
 ## Estructura del proyecto
 
 ```
-agent-beaconlab/
+agent-mother/
 ├── src/beacon_lab/          # Código de la API
 │   ├── api/app.py           # FastAPI (rutas /health, /briefing)
 │   ├── core/                # Config y system prompt
@@ -199,8 +201,8 @@ Necesitas OpenClaw corriendo por separado (`docker compose up -d openclawd` o el
 Ambos stacks comparten la red Docker **`beaconlab`**.
 
 ```bash
-# 1. Levanta agent-beaconlab (crea la red beaconlab)
-cd agent-beaconlab
+# 1. Levanta agent-mother (crea la red beaconlab)
+cd agent-mother
 docker compose up -d --build
 
 # 2. Levanta n8n-deploy (n8n se une a beaconlab como red externa)
@@ -218,7 +220,7 @@ docker compose up -d
 
 > Usa el nombre del contenedor `agent-api` y puerto **8000** (interno). No uses `8010` — ese es solo para acceso desde el host.
 
-Si la red no existe aún (solo n8n, sin agent-beaconlab):
+Si la red no existe aún (solo n8n, sin agent-mother):
 
 ```bash
 docker network create beaconlab
@@ -226,7 +228,7 @@ docker network create beaconlab
 
 ## Despliegue en VPS
 
-1. Copia el repo en el servidor (ej. `/opt/agent-beaconlab`)
+1. Copia el repo en el servidor (ej. `/opt/agent-mother`)
 2. `cp .env.example .env && ./scripts/setup-openclawd.sh`
 3. Levanta n8n-deploy y luego `docker compose up -d --build`
 4. En producción puedes comentar los `ports` de `agent-api` y `openclawd` si solo n8n accede por red interna
@@ -247,4 +249,4 @@ docker compose run --rm --entrypoint node openclawd dist/index.js agents list
 
 ## Licencia
 
-Uso interno Cybolt / Beacon Lab.
+Uso interno Cybolt / Beacon Lab. Este repositorio es público como referencia del stack histórico; no implica garantía ni soporte continuo.
